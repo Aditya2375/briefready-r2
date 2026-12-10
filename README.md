@@ -2,7 +2,7 @@
 
 Paste one vague project request, get a draft brief that separates what the client actually said from what they did not.
 
-Live: https://adityak2375.github.io/briefready/
+Live: https://briefready-r2.netlify.app/
 
 ## The problem it takes on
 
@@ -51,7 +51,7 @@ There is no backend. The request is processed in the browser and kept only in `l
 No build step is needed to view the site: the compiled JavaScript is committed beside the TypeScript.
 
 ```
-git clone https://github.com/Aditya2375/briefready
+git clone https://github.com/Aditya2375/briefready-r2
 cd briefready
 python3 -m http.server 8000     # then open http://localhost:8000
 ```
@@ -77,7 +77,7 @@ engine.test.ts     engine tests, run with `npm test`
 
 ## Built with
 
-Plain TypeScript compiled to JavaScript, no framework, no dependencies at runtime, hosted on GitHub Pages. Written by Aditya Kulkarni for CodeEncoders 2026, with AI coding assistants used during development; the product itself calls no AI model at runtime, which is why the same request always produces the same review.
+Plain TypeScript compiled to JavaScript, no framework, no dependencies at runtime, hosted as a static site on Netlify. Written by Aditya Kulkarni for CodeEncoders 2026, with AI coding assistants used during development; the product itself calls no AI model at runtime, which is why the same request always produces the same review.
 
 ## Licence
 
