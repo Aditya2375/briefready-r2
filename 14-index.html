@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BriefReady - turn one vague request into a draft brief</title>
+<meta name="description" content="Paste a client's project request and get a draft brief that separates what they actually said from what they did not. Every confirmed point carries their exact words.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f5d46'/%3E%3Cpath d='M8 10h11M8 16h16M8 22h9' stroke='%23f7f5f0' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the review</a>
+
+<header class="masthead">
+  <div class="wrap masthead__inner">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">BriefReady</span>
+    </div>
+    <p class="masthead__line">A draft brief from one vague request, without inventing a single requirement.</p>
+    <nav class="masthead__nav" aria-label="About this tool">
+      <a href="#how">How it works</a>
+      <a href="#limits">What it does not do</a>
+      <a href="https://github.com/Aditya2375/briefready" rel="noopener">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap layout">
+
+  <section class="panel panel--input" aria-labelledby="input-title">
+    <h1 id="input-title" class="panel__title">The client's request</h1>
+    <p class="panel__hint">Paste it exactly as it arrived: chat, email, whatever you have. Do not tidy it up first, the messy parts are the point.</p>
+
+    <label class="sr-only" for="request">Project request</label>
+    <textarea id="request" name="request" rows="12" spellcheck="false"
+      placeholder="For example: We need a modern website for our bakery. It should be simple and fast. We'll send the photos. Need it soon."></textarea>
+
+    <div class="actions">
+      <button id="review" class="btn btn--primary" type="button">Review the request</button>
+      <button id="clear" class="btn btn--ghost" type="button">Clear</button>
+      <span class="kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+    </div>
+
+    <div class="samples">
+      <span class="samples__label">Or try one of these</span>
+      <div id="samples" class="samples__chips"></div>
+    </div>
+
+    <p class="fineprint">
+      Runs entirely in this browser. No account, no upload, no server: the request you paste never leaves this page.
+    </p>
+  </section>
+
+  <section class="panel panel--output" aria-labelledby="output-title">
+    <h2 id="output-title" class="sr-only">Review</h2>
+
+    <div id="empty" class="empty">
+      <p class="empty__lead">Paste a request and the review appears here.</p>
+      <ul class="empty__list">
+        <li><strong>Confirmed</strong> means the client said it, in words precise enough to work from, and the exact words are quoted beside it.</li>
+        <li><strong>Unclear</strong> means they said something, but not enough: "modern", "fast", "ASAP". The vague word is named and turned into a question.</li>
+        <li><strong>To be confirmed</strong> means the request never settled it. It stays that way rather than being filled in with a guess.</li>
+      </ul>
+    </div>
+
+    <div id="results" hidden>
+      <div class="resultbar">
+        <p id="summary" class="resultbar__summary"></p>
+        <p id="stats" class="resultbar__stats"></p>
+      </div>
+
+      <section class="block" aria-labelledby="confirmed-title">
+        <div class="block__head">
+          <h3 id="confirmed-title" class="block__title">Confirmed requirements</h3>
+          <p class="block__note">Each one quotes the client's own words. If a quote cannot be matched to the request, the point is demoted to unclear.</p>
+        </div>
+        <div id="confirmed" class="points"></div>
+      </section>
+
+      <section class="block" aria-labelledby="unclear-title">
+        <div class="block__head">
+          <h3 id="unclear-title" class="block__title">Unclear wording</h3>
+          <p class="block__note">Flagged terms in this request:</p>
+          <div id="vague" class="terms"></div>
+        </div>
+        <div id="unclear" class="points"></div>
+      </section>
+
+      <section class="block" aria-labelledby="missing-title">
+        <div class="block__head">
+          <h3 id="missing-title" class="block__title">Decisions still missing</h3>
+          <p class="block__note">Marked to be confirmed, never assumed. These are the gaps that most often turn into rework.</p>
+        </div>
+        <div id="missing" class="missing"></div>
+      </section>
+
+      <section class="block" aria-labelledby="checklist-title">
+        <div class="block__head block__head--row">
+          <div>
+            <h3 id="checklist-title" class="block__title">Deliverables checklist</h3>
+            <p class="block__note">Editable. Tick as you go, or copy it into your own notes.</p>
+          </div>
+          <button id="copy-checklist" class="btn btn--small" type="button">Copy checklist</button>
+        </div>
+        <div id="checklist" class="checklist"></div>
+      </section>
+
+      <section class="block" aria-labelledby="questions-title">
+        <div class="block__head block__head--row">
+          <div>
+            <h3 id="questions-title" class="block__title">Questions for the client</h3>
+            <p class="block__note">Ordered by how badly the answer blocks the work. Editable, then copy the list as it stands.</p>
+          </div>
+          <button id="copy-questions" class="btn btn--small" type="button">Copy questions</button>
+        </div>
+        <ol id="questions" class="questions"></ol>
+      </section>
+
+      <section class="block" aria-labelledby="brief-title">
+        <div class="block__head block__head--row">
+          <div>
+            <h3 id="brief-title" class="block__title">Draft brief</h3>
+            <p class="block__note">The whole review as one document. Click into it and edit before you send it anywhere.</p>
+          </div>
+          <button id="copy-brief" class="btn btn--small" type="button">Copy brief</button>
+        </div>
+        <div id="brief-text" class="brief" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Draft brief, editable"></div>
+      </section>
+    </div>
+
+    <p id="live" class="sr-only" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="how" class="prose">
+    <h2>How it works</h2>
+    <p>The review is produced by fixed rules, not by a language model, so the same request always gives the same review and nothing can be invented. The rules do four things.</p>
+    <ol>
+      <li><strong>Split and read.</strong> The request is cut into sentences. Each sentence is checked for the things that make a requirement usable: a named deliverable, a feature, a technology, a date, a budget, an assigned responsibility, a number.</li>
+      <li><strong>Flag vague wording.</strong> A hand-maintained list of terms that hide a decision ("modern", "simple", "fast", "ASAP", "some", "similar to") is matched against the text, and each hit becomes a specific question rather than a general one.</li>
+      <li><strong>Quote or demote.</strong> Every point keeps the exact phrase it came from. A verification pass re-checks that phrase against the request; if it is not there word for word, the point cannot stay confirmed.</li>
+      <li><strong>Leave the gaps open.</strong> Six decisions are checked for by name: deadline, definition of done, pages or screens, feature list, content ownership, responsibilities. Money is added when the request mentions it. Anything unsettled is printed as "To be confirmed" and turned into a question.</li>
+    </ol>
+  </section>
+
+  <section id="limits" class="prose">
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not write a proposal, estimate a price or plan the project after kickoff.</li>
+      <li>It does not fill a gap with a plausible guess. If the client did not say it, the brief says so.</li>
+      <li>It does not send anything. Copying is yours to do, and editing comes before that.</li>
+      <li>It does not store your request on a server, because there is no server.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <p>BriefReady. Free, no account, no tracking.</p>
+    <p><a href="https://github.com/Aditya2375/briefready" rel="noopener">Source code</a></p>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
